@@ -34,10 +34,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: profile, error: profileError } = await supabase
-      .from("master_profile")
-      .select("*")
-      .eq("user_id", user.id)
+    const { data: vaultProfile, error: profileError } = await supabase
+      .from("profiles")
+      .select("full_name, skills, preferred_roles, location, master_resume_json")
+      .eq("id", user.id)
       .maybeSingle();
 
     if (profileError) {
@@ -47,9 +47,22 @@ export async function POST(request: Request) {
       );
     }
 
+    let profile: Record<string, unknown> | null = vaultProfile;
+    if (!profile) {
+      const { data: legacyProfile } = await supabase
+        .from("master_profile")
+        .select("*")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      profile = legacyProfile;
+    }
+
     if (!profile) {
       return NextResponse.json(
-        { error: "Master Profile not found. Save your profile at /profile before analyzing jobs." },
+        {
+          error:
+            "Master Profile not found. Save your profile at /profile before analyzing jobs.",
+        },
         { status: 400 }
       );
     }

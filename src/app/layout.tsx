@@ -59,6 +59,9 @@ export default async function RootLayout({
                 <Link href="/" className="hover:text-black">
                   Dashboard
                 </Link>
+                <Link href="/discover" className="hover:text-black">
+                  Discover
+                </Link>
                 <Link href="/jobs/new" className="hover:text-black">
                   New Job
                 </Link>

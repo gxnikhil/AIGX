@@ -27,6 +27,12 @@ interface UserProfile {
   portfolio_url: string | null;
 }
 
+const CARD_BASE =
+  "rounded-[24px] border border-black/[0.06] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03),0_12px_32px_rgba(0,0,0,0.04)]";
+
+const INPUT_CLASS =
+  "w-full rounded-2xl border border-transparent bg-[#F5F5F7] px-4 py-2.5 text-[13px] text-[#1D1D1F] placeholder:text-[#86868B] transition-colors focus:border-[#0071E3] focus:bg-white focus:outline-none";
+
 export default function JobDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [job, setJob] = useState<JobDetail | null>(null);
@@ -178,12 +184,14 @@ export default function JobDetailPage() {
   };
 
   if (loading) {
-    return <p className="text-sm text-neutral-500">Loading...</p>;
+    return (
+      <div className="h-72 animate-pulse rounded-[24px] bg-white/70" />
+    );
   }
 
   if (!job) {
     return (
-      <div className="rounded-sm border border-neutral-200 p-8 text-sm text-neutral-600">
+      <div className={`${CARD_BASE} mx-auto max-w-xl p-10 text-center text-[14px] text-[#6E6E73]`}>
         Job not found or unauthorized.
       </div>
     );
@@ -199,23 +207,28 @@ export default function JobDetailPage() {
   ].filter(Boolean) as string[];
 
   return (
-    <div className="space-y-6">
-      <div className="no-print flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 pb-4">
+    <div className="space-y-8">
+      <div className="no-print flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{job.role}</h1>
-          <p className="text-sm text-neutral-600">
+          <p className="text-[12px] font-medium uppercase tracking-widest text-[#86868B]">
+            Application Studio
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#1D1D1F]">
+            {job.role}
+          </h1>
+          <p className="mt-1 text-[15px] text-[#6E6E73]">
             {job.company} · <span className="capitalize">{job.status}</span>
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-sm border border-black px-3 py-1.5 font-mono text-xs font-semibold">
-            {job.match_score}% MATCH
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold tabular-nums text-[#1D1D1F] shadow-[0_2px_10px_rgba(0,0,0,0.03)] border border-black/[0.06]">
+            {job.match_score}% Match
           </span>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-sm border border-black bg-white px-3 py-1.5 text-xs font-medium text-black hover:bg-neutral-100"
+            className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.1] bg-white px-4 py-2 text-[13px] font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.04]"
           >
             <FileDown className="h-3.5 w-3.5" />
             Download PDF CV
@@ -225,7 +238,7 @@ export default function JobDetailPage() {
               href={job.job_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-sm border border-black bg-black px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-800"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#0071E3] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#0077ED]"
             >
               Open Apply Link
               <ExternalLink className="h-3.5 w-3.5" />
@@ -234,10 +247,10 @@ export default function JobDetailPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="no-print space-y-6">
-          <section className="rounded-sm border border-neutral-200 p-4">
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-500">
+          <section className={`${CARD_BASE} p-6`}>
+            <h2 className="mb-3 text-[12px] font-semibold uppercase tracking-widest text-[#86868B]">
               CV Requirements Checklist — Missing Skills
             </h2>
             {job.missing_skills?.length ? (
@@ -245,28 +258,28 @@ export default function JobDetailPage() {
                 {job.missing_skills.map((skill) => (
                   <span
                     key={skill}
-                    className="rounded-sm border border-neutral-200 px-2 py-1 text-xs text-neutral-800"
+                    className="rounded-full bg-[#F5F5F7] px-3 py-1 text-[12px] font-medium text-[#1D1D1F]"
                   >
                     {skill}
                   </span>
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-neutral-500">
+              <p className="text-[13px] text-[#6E6E73]">
                 All core requirements matched.
               </p>
             )}
           </section>
 
-          <section className="rounded-sm border border-neutral-200 p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+          <section className={`${CARD_BASE} p-6`}>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-[12px] font-semibold uppercase tracking-widest text-[#86868B]">
                 Tailored Proposal / Cover Note
               </h2>
               <button
                 type="button"
                 onClick={() => copyText("cover", job.cover_note)}
-                className="inline-flex items-center gap-1 rounded-sm border border-neutral-200 px-2 py-1 text-xs hover:border-black"
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-[#F5F5F7] px-3 py-1 text-[12px] font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.06]"
               >
                 {copiedKey === "cover" ? (
                   <Check className="h-3 w-3" />
@@ -276,22 +289,22 @@ export default function JobDetailPage() {
                 {copiedKey === "cover" ? "Copied" : "Copy Proposal / Email"}
               </button>
             </div>
-            <p className="whitespace-pre-wrap text-sm leading-relaxed text-neutral-800">
+            <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-[#1D1D1F]">
               {job.cover_note}
             </p>
           </section>
 
-          <section className="space-y-4 rounded-sm border border-neutral-200 p-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                Email / Cold Outreach Draft
+          <section className={`${CARD_BASE} space-y-5 p-6`}>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[12px] font-semibold uppercase tracking-widest text-[#86868B]">
+                Outreach Composer
               </h2>
               <button
                 type="button"
                 onClick={() =>
                   copyText("email", `Subject: ${subject}\n\n${bodyText}`)
                 }
-                className="inline-flex items-center gap-1 rounded-sm border border-neutral-200 px-2 py-1 text-xs hover:border-black"
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-[#F5F5F7] px-3 py-1 text-[12px] font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.06]"
               >
                 {copiedKey === "email" ? (
                   <Check className="h-3 w-3" />
@@ -302,9 +315,9 @@ export default function JobDetailPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSendEmail} className="space-y-3">
+            <form onSubmit={handleSendEmail} className="space-y-3.5">
               <div>
-                <label className="mb-1 block text-xs font-medium text-neutral-600">
+                <label className="mb-1.5 block text-[12px] font-medium text-[#6E6E73]">
                   To Email
                 </label>
                 <input
@@ -313,12 +326,12 @@ export default function JobDetailPage() {
                   value={toEmail}
                   onChange={(e) => setToEmail(e.target.value)}
                   placeholder="recruiter@company.com"
-                  className="w-full rounded-sm border border-neutral-200 px-3 py-1.5 text-xs focus:border-black focus:outline-none"
+                  className={INPUT_CLASS}
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-neutral-600">
+                <label className="mb-1.5 block text-[12px] font-medium text-[#6E6E73]">
                   Subject
                 </label>
                 <input
@@ -326,12 +339,12 @@ export default function JobDetailPage() {
                   required
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full rounded-sm border border-neutral-200 px-3 py-1.5 text-xs focus:border-black focus:outline-none"
+                  className={INPUT_CLASS}
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-neutral-600">
+                <label className="mb-1.5 block text-[12px] font-medium text-[#6E6E73]">
                   Message Body
                 </label>
                 <textarea
@@ -339,16 +352,16 @@ export default function JobDetailPage() {
                   required
                   value={bodyText}
                   onChange={(e) => setBodyText(e.target.value)}
-                  className="w-full rounded-sm border border-neutral-200 px-3 py-2 text-xs leading-relaxed focus:border-black focus:outline-none"
+                  className={`${INPUT_CLASS} leading-relaxed`}
                 />
               </div>
 
               {sendStatus && (
                 <p
-                  className={`rounded-sm border px-3 py-2 text-xs ${
+                  className={`rounded-2xl px-4 py-2.5 text-[12px] ${
                     sendStatus.type === "err"
-                      ? "border-black text-black"
-                      : "border-neutral-200 bg-neutral-50 text-neutral-800"
+                      ? "border border-black/[0.12] bg-[#F5F5F7] text-[#1D1D1F]"
+                      : "bg-[#F5F5F7] text-[#1D1D1F]"
                   }`}
                 >
                   {sendStatus.text}
@@ -358,7 +371,7 @@ export default function JobDetailPage() {
               <button
                 type="submit"
                 disabled={sending}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-black bg-black px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0071E3] px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#0077ED] disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" />
                 {sending ? "Sending..." : "Send via Resend"}
@@ -367,22 +380,22 @@ export default function JobDetailPage() {
 
             <form
               onSubmit={handleDraftReply}
-              className="space-y-2 border-t border-neutral-200 pt-3"
+              className="space-y-2.5 border-t border-black/[0.06] pt-4"
             >
-              <label className="block text-xs font-medium text-neutral-500">
-                Or paste incoming HR email to draft a reply
+              <label className="block text-[12px] font-medium text-[#6E6E73]">
+                Or paste an incoming HR email to draft a reply
               </label>
               <textarea
                 rows={3}
                 value={incomingEmail}
                 onChange={(e) => setIncomingEmail(e.target.value)}
                 placeholder="Paste recruiter or HR email here..."
-                className="w-full rounded-sm border border-neutral-200 px-3 py-2 text-xs focus:border-black focus:outline-none"
+                className={INPUT_CLASS}
               />
               <button
                 type="submit"
                 disabled={drafting || !incomingEmail.trim()}
-                className="rounded-sm border border-neutral-200 px-3 py-1 text-xs font-medium hover:border-black disabled:opacity-50"
+                className="rounded-full border border-black/[0.1] bg-white px-4 py-1.5 text-[12px] font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.04] disabled:opacity-50"
               >
                 {drafting ? "Drafting..." : "Draft Reply into Message Body"}
               </button>
@@ -390,16 +403,18 @@ export default function JobDetailPage() {
           </section>
         </div>
 
-        <section className="rounded-sm border border-neutral-200 p-4 print:border-none print:p-0">
-          <div className="no-print mb-3 flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+        <section
+          className={`${CARD_BASE} p-6 print:rounded-none print:border-none print:p-0 print:shadow-none`}
+        >
+          <div className="no-print mb-4 flex items-center justify-between gap-2">
+            <h2 className="text-[12px] font-semibold uppercase tracking-widest text-[#86868B]">
               ATS-Friendly Tailored CV
             </h2>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => copyText("cv", job.tailored_cv_md)}
-                className="inline-flex items-center gap-1 rounded-sm border border-neutral-200 px-2 py-1 text-xs hover:border-black"
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-[#F5F5F7] px-3 py-1 text-[12px] font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.06]"
               >
                 {copiedKey === "cv" ? (
                   <Check className="h-3 w-3" />
@@ -411,7 +426,7 @@ export default function JobDetailPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1 rounded-sm border border-black bg-black px-2 py-1 text-xs text-white hover:bg-neutral-800"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3 py-1 text-[12px] font-medium text-white transition-colors hover:bg-black"
               >
                 <FileDown className="h-3 w-3" />
                 Download PDF CV
@@ -419,7 +434,7 @@ export default function JobDetailPage() {
             </div>
           </div>
 
-          <div className="hidden border-b border-black pb-3 mb-4 print:block">
+          <div className="mb-4 hidden border-b border-black pb-3 print:block">
             {profile?.full_name && (
               <h1 className="text-xl font-bold tracking-tight text-black">
                 {profile.full_name}
@@ -432,7 +447,7 @@ export default function JobDetailPage() {
             )}
           </div>
 
-          <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-neutral-900 print:font-sans print:text-[11pt] print:leading-normal">
+          <pre className="whitespace-pre-wrap font-mono text-[12px] leading-relaxed text-[#1D1D1F] print:font-sans print:text-[11pt] print:leading-normal print:text-black">
             {job.tailored_cv_md}
           </pre>
         </section>

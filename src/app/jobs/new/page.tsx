@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+const INPUT_CLASS =
+  "w-full rounded-2xl border border-transparent bg-[#F5F5F7] px-4 py-2.5 text-[14px] text-[#1D1D1F] placeholder:text-[#86868B] transition-colors focus:border-[#0071E3] focus:bg-white focus:outline-none";
+
 export default function NewJobPage() {
   const router = useRouter();
   const [company, setCompany] = useState("");
@@ -61,18 +64,27 @@ export default function NewJobPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-8">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">New Job</h1>
-        <p className="text-sm text-neutral-500">
-          Analyze a job description against your Master Profile.
+        <p className="text-[12px] font-medium uppercase tracking-widest text-[#86868B]">
+          Application Studio
+        </p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#1D1D1F]">
+          New Job
+        </h1>
+        <p className="mt-1 text-[15px] text-[#6E6E73]">
+          Paste a job description to tailor your CV and outreach against your
+          Profile Vault.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-5 rounded-[24px] border border-black/[0.06] bg-white p-6 shadow-[0_2px_10px_rgba(0,0,0,0.03),0_12px_32px_rgba(0,0,0,0.04)] sm:p-8"
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-neutral-600">
+            <label className="mb-1.5 block text-[12px] font-medium text-[#6E6E73]">
               Company
             </label>
             <input
@@ -80,11 +92,11 @@ export default function NewJobPage() {
               required
               value={company}
               onChange={(e) => setCompany(e.target.value)}
-              className="w-full rounded-sm border border-neutral-200 px-3 py-2 text-sm focus:border-black focus:outline-none"
+              className={INPUT_CLASS}
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-neutral-600">
+            <label className="mb-1.5 block text-[12px] font-medium text-[#6E6E73]">
               Role
             </label>
             <input
@@ -92,13 +104,13 @@ export default function NewJobPage() {
               required
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              className="w-full rounded-sm border border-neutral-200 px-3 py-2 text-sm focus:border-black focus:outline-none"
+              className={INPUT_CLASS}
             />
           </div>
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-neutral-600">
+          <label className="mb-1.5 block text-[12px] font-medium text-[#6E6E73]">
             Job URL
           </label>
           <input
@@ -106,12 +118,12 @@ export default function NewJobPage() {
             value={jobUrl}
             onChange={(e) => setJobUrl(e.target.value)}
             placeholder="https://..."
-            className="w-full rounded-sm border border-neutral-200 px-3 py-2 text-sm focus:border-black focus:outline-none"
+            className={INPUT_CLASS}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-neutral-600">
+          <label className="mb-1.5 block text-[12px] font-medium text-[#6E6E73]">
             Job Description
           </label>
           <textarea
@@ -120,12 +132,12 @@ export default function NewJobPage() {
             value={jdText}
             onChange={(e) => setJdText(e.target.value)}
             placeholder="Paste full job description..."
-            className="w-full rounded-sm border border-neutral-200 px-3 py-2 text-sm focus:border-black focus:outline-none"
+            className={INPUT_CLASS}
           />
         </div>
 
         {error && (
-          <p className="rounded-sm border border-black px-3 py-2 text-xs">
+          <p className="rounded-2xl border border-black/[0.12] bg-[#F5F5F7] px-4 py-3 text-[13px] text-[#1D1D1F]">
             {error}
           </p>
         )}
@@ -133,7 +145,7 @@ export default function NewJobPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-sm border border-black bg-black px-4 py-2 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+          className="rounded-full bg-[#0071E3] px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#0077ED] disabled:opacity-50"
         >
           {submitting ? "Analyzing..." : "Analyze & Tailor"}
         </button>

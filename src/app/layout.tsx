@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { MotionProvider } from "@/components/MotionProvider";
-import { MotionToggle, NavLinks } from "@/components/Navbar";
+import { NavLinks } from "@/components/Navbar";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -61,8 +61,7 @@ export default async function RootLayout({
               <NavLinks />
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <MotionToggle />
+            <div className="flex items-center gap-3">
               {user ? (
                 <>
                   <span className="hidden text-[12px] text-[#86868B] sm:inline">

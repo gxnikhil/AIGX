@@ -6,7 +6,6 @@ import * as THREE from "three";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight } from "lucide-react";
-import { useMotion } from "@/components/MotionProvider";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -42,10 +41,25 @@ const STAGES = [
 ] as const;
 
 const OUTPUT_CARDS = [
-  { title: "Tailored CV", subtitle: "ATS Markdown & PDF" },
-  { title: "Cover Note", subtitle: "Role-Specific Proposal" },
-  { title: "Resend Outreach", subtitle: "Direct Email Dispatch" },
+  {
+    tag: "PDF & Markdown",
+    title: "Tailored CV",
+    subtitle: "ATS-formatted from your real Profile Vault",
+  },
+  {
+    tag: "Proposal",
+    title: "Cover Note",
+    subtitle: "Concise role-specific pitch",
+  },
+  {
+    tag: "Email",
+    title: "Resend Outreach",
+    subtitle: "Editable draft ready to send",
+  },
 ] as const;
+
+const CARD_SURFACE =
+  "rounded-[24px] border border-black/[0.06] bg-white/95 shadow-[0_2px_10px_rgba(0,0,0,0.03),0_12px_32px_rgba(0,0,0,0.04)]";
 
 const POINT_VERT = `
 attribute float aSize;
@@ -61,8 +75,7 @@ void main() {
   vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
   float dist = max(1.5, -mvPosition.z);
   gl_PointSize = clamp(aSize * uPixelRatio * (18.0 / dist), 1.0, 9.0);
-  // Subtle depth attenuation so near particles feel crisp and far ones recede
-  float depthFade = clamp(1.25 - (dist - 6.0) * 0.08, 0.28, 1.0);
+  float depthFade = clamp(1.22 - (dist - 6.0) * 0.08, 0.25, 1.0);
   vAlpha = aAlpha * depthFade;
   vColor = aColor;
   gl_Position = projectionMatrix * mvPosition;
@@ -120,8 +133,6 @@ function rectPerimeter(
 }
 
 export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
-  const { reducedMotion, needsExplicitEnable, enableMotion } = useMotion();
-
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
@@ -132,8 +143,6 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
 
   const scrollProgressRef = useRef(0);
   const stageOverrideRef = useRef<number | null>(null);
-  const reducedRef = useRef(reducedMotion);
-  reducedRef.current = reducedMotion;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -142,26 +151,21 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
     if (!section || !pin) return;
 
     const ctx = gsap.context(() => {
-      if (headline && !reducedMotion) {
+      if (headline) {
         gsap.from(headline.querySelectorAll("[data-hero-reveal]"), {
-          y: 18,
+          y: 20,
           opacity: 0,
-          duration: 0.55,
+          duration: 0.6,
           stagger: 0.08,
           ease: "power3.out",
           clearProps: "transform,opacity",
         });
       }
 
-      if (reducedMotion) {
-        scrollProgressRef.current = 0;
-        return;
-      }
-
       ScrollTrigger.create({
         trigger: section,
         start: "top top",
-        end: "+=130%",
+        end: "+=125%",
         pin,
         pinSpacing: true,
         scrub: 0.6,
@@ -178,7 +182,7 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
     return () => {
       ctx.revert();
     };
-  }, [reducedMotion]);
+  }, []);
 
   useEffect(() => {
     const host = canvasHostRef.current;
@@ -187,7 +191,7 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
 
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
-    canvas.className = "pointer-events-none h-full w-full block";
+    canvas.className = "pointer-events-none block h-full w-full";
     host.appendChild(canvas);
 
     const contextAttrs: WebGLContextAttributes = {
@@ -237,31 +241,31 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
 
     const disposables: Array<{ dispose: () => void }> = [];
 
-    // Focal Matching Core (centered at 0, 0, 0)
+    // Focal Matching Core (Apple ink + Apple Blue precision ring)
     const coreGroup = new THREE.Group();
     scene.add(coreGroup);
 
-    const prismGeo = new THREE.OctahedronGeometry(0.95, 0);
+    const prismGeo = new THREE.OctahedronGeometry(0.92, 0);
     const prismWire = new THREE.WireframeGeometry(prismGeo);
     const prismMat = new THREE.LineBasicMaterial({
-      color: 0xffffff,
+      color: 0x1d1d1f,
       transparent: true,
-      opacity: 0.32,
+      opacity: 0.22,
     });
     const prismMesh = new THREE.LineSegments(prismWire, prismMat);
     coreGroup.add(prismMesh);
     disposables.push(prismGeo, prismWire, prismMat);
 
     const ringOuterGeo = new THREE.TorusGeometry(
-      1.48,
-      0.014,
+      1.45,
+      0.013,
       8,
       isMobile ? 56 : 96
     );
     const ringOuterMat = new THREE.MeshBasicMaterial({
       color: 0x0071e3,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.55,
     });
     const ringOuter = new THREE.Mesh(ringOuterGeo, ringOuterMat);
     ringOuter.rotation.x = Math.PI * 0.34;
@@ -269,30 +273,30 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
     disposables.push(ringOuterGeo, ringOuterMat);
 
     const ringMidGeo = new THREE.TorusGeometry(
-      1.22,
-      0.01,
+      1.18,
+      0.009,
       8,
       isMobile ? 48 : 80
     );
     const ringMidMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
+      color: 0x6e6e73,
       transparent: true,
-      opacity: 0.34,
+      opacity: 0.28,
     });
     const ringMid = new THREE.Mesh(ringMidGeo, ringMidMat);
     ringMid.rotation.y = Math.PI * 0.42;
     coreGroup.add(ringMid);
     disposables.push(ringMidGeo, ringMidMat);
 
-    // Output card wireframes on the right
+    // Output card alignment guides on the right
     const cardYs = [1.55, 0, -1.55];
     const cardW = 2.05;
     const cardH = 0.96;
     const cardX = 3.85;
     const cardMat = new THREE.LineBasicMaterial({
-      color: 0xffffff,
+      color: 0x1d1d1f,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.1,
     });
     disposables.push(cardMat);
 
@@ -309,7 +313,7 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
       disposables.push(geo);
     });
 
-    // Dense 12,000-particle pipeline (3,600 on mobile)
+    // Dense 12,000-particle pipeline (3,600 on mobile) in Apple light palette
     const count = isMobile ? 3600 : 12000;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
@@ -324,8 +328,8 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
     const seedB = new Float32Array(count);
 
     const cBlue = new THREE.Color(0x0071e3);
-    const cSilver = new THREE.Color(0xb8b8c2);
-    const cWhite = new THREE.Color(0xffffff);
+    const cInk = new THREE.Color(0x1d1d1f);
+    const cSlate = new THREE.Color(0x6e6e73);
 
     for (let i = 0; i < count; i++) {
       initPos[i * 3] = (Math.random() - 0.5) * 15;
@@ -339,12 +343,11 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
       seedA[i] = Math.random();
       seedB[i] = Math.random();
 
-      // Varied particle sizes & opacity for clear depth
       const depthTier = Math.random();
-      sizes[i] = 1.0 + depthTier * 2.1;
-      alphas[i] = 0.25 + depthTier * 0.65;
+      sizes[i] = 1.0 + depthTier * 2.0;
+      alphas[i] = 0.22 + depthTier * 0.58;
 
-      const col = stream[i] === 0 ? cBlue : stream[i] === 1 ? cWhite : cSilver;
+      const col = stream[i] === 0 ? cBlue : stream[i] === 1 ? cInk : cSlate;
       colors[i * 3] = col.r;
       colors[i * 3 + 1] = col.g;
       colors[i * 3 + 2] = col.b;
@@ -394,21 +397,19 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
     ro.observe(container);
     resize();
 
-    let assemble = reducedRef.current ? 1 : 0;
+    let assemble = 0;
     let time = 0;
     let camX = 0;
     let camY = 0;
     let stageSmooth = 0;
 
     const computeStage0 = (
-      i: number,
       t: number,
       s: number,
       src: number,
       sa: number,
       sb: number
     ): [number, number, number] => {
-      // Stage 0 (Profile): Two wide braided input ribbons converging into core
       const startY = src === 0 ? 1.35 : -1.35;
       const braid = Math.sin(t * Math.PI * 4 + sa * 6.283) * 0.22 * (1 - t);
       if (t < 0.72) {
@@ -439,14 +440,12 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
     };
 
     const computeStage1 = (
-      i: number,
       t: number,
       s: number,
       src: number,
       sa: number,
       sb: number
     ): [number, number, number] => {
-      // Stage 1 (Match): Dense multi-ring orbital sorting lattice around focal core
       if (t < 0.25) {
         const u = t / 0.25;
         const startY = src === 0 ? 1.15 : -1.15;
@@ -486,7 +485,6 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
       sa: number,
       sb: number
     ): [number, number, number] => {
-      // Stage 2 (Apply): Streams exit core and densely form the 3 output cards + text rows
       const targetY = cardYs[s];
       if (t < 0.22) {
         const u = t / 0.22;
@@ -507,7 +505,6 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
         );
         return [px, py + (sa - 0.5) * 0.08, Math.sin(u * Math.PI) * 0.25];
       }
-      // Form both crisp card perimeter and internal structured CV/proposal lines
       const u = (t - 0.45) / 0.55;
       if (sa < 0.55) {
         const [rx, ry] = rectPerimeter(
@@ -529,26 +526,20 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
       return [rowX, rowY + (sa - 0.75) * 0.04, 0.04];
     };
 
-    const updateParticles = (dt: number, animate: boolean) => {
-      if (animate) {
-        assemble = Math.min(1, assemble + dt * 0.95);
-        time += dt;
-      }
+    const updateParticles = (dt: number) => {
+      assemble = Math.min(1, assemble + dt * 0.95);
+      time += dt;
       const easeAssemble = 1 - Math.pow(1 - assemble, 3);
 
       const targetStage =
         stageOverrideRef.current !== null
           ? stageOverrideRef.current
           : scrollProgressRef.current * 2;
-      stageSmooth = animate
-        ? lerp(stageSmooth, targetStage, Math.min(1, dt * 6))
-        : targetStage;
+      stageSmooth = lerp(stageSmooth, targetStage, Math.min(1, dt * 6));
 
       for (let i = 0; i < count; i++) {
-        if (animate) {
-          phase[i] += speed[i] * dt;
-          if (phase[i] >= 1) phase[i] -= 1;
-        }
+        phase[i] += speed[i] * dt;
+        if (phase[i] >= 1) phase[i] -= 1;
 
         const t = phase[i];
         const s = stream[i];
@@ -561,11 +552,11 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
         let blend: number;
 
         if (stageSmooth <= 1) {
-          pA = computeStage0(i, t, s, src, sa, sb);
-          pB = computeStage1(i, t, s, src, sa, sb);
+          pA = computeStage0(t, s, src, sa, sb);
+          pB = computeStage1(t, s, src, sa, sb);
           blend = stageSmooth;
         } else {
-          pA = computeStage1(i, t, s, src, sa, sb);
+          pA = computeStage1(t, s, src, sa, sb);
           pB = computeStage2(i, t, s, src, sa, sb);
           blend = stageSmooth - 1;
         }
@@ -591,8 +582,7 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
       const dt = Math.min(0.033, (now - last) / 1000);
       last = now;
 
-      const isReduced = reducedRef.current;
-      updateParticles(dt, !isReduced);
+      updateParticles(dt);
 
       const stagePos =
         stageOverrideRef.current !== null
@@ -601,19 +591,14 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
 
       const targetCamX =
         stagePos < 0.34 ? -0.55 : stagePos < 0.68 ? 0 : 0.75;
-      const targetCamY = isReduced ? 0 : -pointer.y * 0.2;
+      const targetCamY = -pointer.y * 0.2;
 
-      if (isReduced) {
-        camX = targetCamX;
-        camY = 0;
-      } else {
-        camX = lerp(camX, targetCamX + pointer.x * 0.22, Math.min(1, dt * 4));
-        camY = lerp(camY, targetCamY, Math.min(1, dt * 4));
-        coreGroup.rotation.y += dt * 0.35;
-        coreGroup.rotation.x = Math.sin(time * 0.5) * 0.1;
-        ringOuter.rotation.z += dt * 0.45;
-        ringMid.rotation.x -= dt * 0.35;
-      }
+      camX = lerp(camX, targetCamX + pointer.x * 0.22, Math.min(1, dt * 4));
+      camY = lerp(camY, targetCamY, Math.min(1, dt * 4));
+      coreGroup.rotation.y += dt * 0.35;
+      coreGroup.rotation.x = Math.sin(time * 0.5) * 0.1;
+      ringOuter.rotation.z += dt * 0.45;
+      ringMid.rotation.x -= dt * 0.35;
 
       camera.position.x = camX;
       camera.position.y = camY;
@@ -621,7 +606,7 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
 
       renderer.render(scene, camera);
 
-      if (!isReduced && visible) {
+      if (visible) {
         raf = requestAnimationFrame(renderFrame);
       } else {
         raf = 0;
@@ -629,11 +614,6 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
     };
 
     const startLoop = () => {
-      if (reducedRef.current) {
-        updateParticles(0, false);
-        renderer.render(scene, camera);
-        return;
-      }
       if (!raf && visible) {
         last = performance.now();
         raf = requestAnimationFrame(renderFrame);
@@ -650,7 +630,7 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
     });
     io.observe(container);
 
-    updateParticles(0, false);
+    updateParticles(0);
     startLoop();
 
     return () => {
@@ -664,7 +644,7 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
       renderer.dispose();
       canvas.remove();
     };
-  }, [reducedMotion]);
+  }, []);
 
   const currentStage = STAGES[activeStage] ?? STAGES[0];
 
@@ -677,7 +657,7 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
   return (
     <section
       ref={sectionRef}
-      className="relative left-1/2 -mx-[50vw] -mt-10 w-screen overflow-x-clip bg-[#09090B] text-white"
+      className="relative left-1/2 -mx-[50vw] -mt-10 w-screen overflow-x-clip border-b border-black/[0.06] bg-[#F5F5F7] text-[#1D1D1F]"
     >
       <div
         ref={pinRef}
@@ -692,26 +672,23 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
         ) : (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 opacity-35"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 opacity-45"
           >
             <div className="grid w-full max-w-4xl grid-cols-3 items-center gap-6">
               <div className="space-y-4">
-                <div className="rounded-2xl border border-white/20 p-4 text-xs">
+                <div className={`${CARD_SURFACE} p-4 text-xs font-medium`}>
                   Profile Vault
                 </div>
-                <div className="rounded-2xl border border-white/20 p-4 text-xs">
+                <div className={`${CARD_SURFACE} p-4 text-xs font-medium`}>
                   Universal Discovery
                 </div>
               </div>
-              <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-full border border-[#0071E3] text-xs font-medium">
+              <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-full border border-[#0071E3] bg-white text-xs font-semibold text-[#1D1D1F]">
                 AI Matching
               </div>
               <div className="space-y-3">
                 {OUTPUT_CARDS.map((c) => (
-                  <div
-                    key={c.title}
-                    className="rounded-2xl border border-white/20 p-3 text-xs"
-                  >
+                  <div key={c.title} className={`${CARD_SURFACE} p-3 text-xs`}>
                     {c.title}
                   </div>
                 ))}
@@ -720,27 +697,27 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
           </div>
         )}
 
-        {/* Top Header & Real Feature Callouts */}
+        {/* Top Header & Real App Output Cards */}
         <div
           ref={headlineRef}
           className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-6 md:flex-row md:items-start md:justify-between"
         >
-          <div className="max-w-xl rounded-2xl bg-[#09090B]/70 p-4 backdrop-blur-md sm:p-5">
+          <div className={`${CARD_SURFACE} max-w-xl p-6 sm:p-8`}>
             <p
               data-hero-reveal
-              className="text-[12px] font-medium uppercase tracking-widest text-white/60"
+              className="text-[12px] font-medium uppercase tracking-widest text-[#86868B]"
             >
               AIGX Job Copilot
             </p>
             <h1
               data-hero-reveal
-              className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-5xl"
+              className="mt-2 text-3xl font-semibold tracking-tight text-[#1D1D1F] sm:text-5xl"
             >
               From profile to sent application.
             </h1>
             <p
               data-hero-reveal
-              className="mt-3 max-w-md text-[15px] leading-relaxed text-white/75"
+              className="mt-3 max-w-md text-[15px] leading-relaxed text-[#6E6E73]"
             >
               Sync your GitHub, discover live roles, tailor ATS-ready CVs, and
               dispatch outreach from one pipeline.
@@ -759,42 +736,35 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
               </Link>
               <Link
                 href="/jobs/new"
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-white/10"
+                className="inline-flex items-center gap-2 rounded-full border border-black/[0.1] bg-white px-5 py-2.5 text-[13px] font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.04]"
               >
                 Application Studio
               </Link>
-              {needsExplicitEnable && (
-                <button
-                  type="button"
-                  onClick={enableMotion}
-                  className="inline-flex items-center rounded-full border border-[#0071E3]/50 bg-[#0071E3]/20 px-4 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#0071E3]/30"
-                >
-                  Turn motion on
-                </button>
-              )}
             </div>
           </div>
 
           <div
             data-hero-reveal
-            className="hidden grid-cols-1 gap-2.5 text-right md:grid"
+            className="hidden w-64 grid-cols-1 gap-3 md:grid"
           >
-            <span className="text-[11px] font-medium uppercase tracking-widest text-white/50">
-              Pipeline Outputs
-            </span>
             {OUTPUT_CARDS.map((card) => (
               <div
                 key={card.title}
-                className={`rounded-2xl border px-4 py-2.5 backdrop-blur-md transition-colors ${
+                className={`${CARD_SURFACE} p-4 transition-all duration-300 ${
                   activeStage === 2
-                    ? "border-[#0071E3]/70 bg-[#09090B]/85"
-                    : "border-white/10 bg-[#09090B]/70"
+                    ? "border-[#0071E3]/50 -translate-y-0.5 shadow-[0_18px_40px_rgba(0,0,0,0.08)]"
+                    : ""
                 }`}
               >
-                <p className="text-[13px] font-medium text-white">
+                <span className="inline-block rounded-full bg-[#F5F5F7] px-2.5 py-0.5 text-[11px] font-medium text-[#6E6E73]">
+                  {card.tag}
+                </span>
+                <p className="mt-2 text-[15px] font-semibold tracking-tight text-[#1D1D1F]">
                   {card.title}
                 </p>
-                <p className="text-[11px] text-white/55">{card.subtitle}</p>
+                <p className="mt-0.5 text-[12px] text-[#6E6E73]">
+                  {card.subtitle}
+                </p>
               </div>
             ))}
           </div>
@@ -804,19 +774,19 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
         <div className="pointer-events-none relative z-10 mx-auto hidden w-full max-w-6xl items-center justify-between md:flex">
           <div className="space-y-2">
             <div
-              className={`rounded-full border px-3.5 py-1.5 text-[12px] backdrop-blur-md transition-colors ${
+              className={`rounded-full border px-4 py-1.5 text-[12px] font-medium backdrop-blur-md transition-colors ${
                 activeStage === 0
-                  ? "border-[#0071E3]/70 bg-[#09090B]/85 text-white"
-                  : "border-white/10 bg-[#09090B]/70 text-white/70"
+                  ? "border-[#0071E3]/50 bg-white text-[#1D1D1F]"
+                  : "border-black/[0.06] bg-white/85 text-[#6E6E73]"
               }`}
             >
               Profile Vault · GitHub & Skills
             </div>
             <div
-              className={`rounded-full border px-3.5 py-1.5 text-[12px] backdrop-blur-md transition-colors ${
+              className={`rounded-full border px-4 py-1.5 text-[12px] font-medium backdrop-blur-md transition-colors ${
                 activeStage === 0
-                  ? "border-[#0071E3]/70 bg-[#09090B]/85 text-white"
-                  : "border-white/10 bg-[#09090B]/70 text-white/70"
+                  ? "border-[#0071E3]/50 bg-white text-[#1D1D1F]"
+                  : "border-black/[0.06] bg-white/85 text-[#6E6E73]"
               }`}
             >
               Universal Discovery · Tavily Search
@@ -824,34 +794,34 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
           </div>
 
           <div
-            className={`rounded-full border px-4 py-1.5 text-[12px] font-medium backdrop-blur-md transition-colors ${
+            className={`rounded-full border px-4 py-1.5 text-[12px] font-semibold backdrop-blur-md transition-colors ${
               activeStage === 1
-                ? "border-[#0071E3]/80 bg-[#0071E3]/25 text-white"
-                : "border-white/15 bg-[#09090B]/75 text-white/80"
+                ? "border-[#0071E3] bg-[#0071E3] text-white"
+                : "border-black/[0.08] bg-white/90 text-[#1D1D1F]"
             }`}
           >
             AI Matching · Groq
           </div>
 
-          <div className="w-40" />
+          <div className="w-64" />
         </div>
 
         {/* Bottom 3-Stage Walkthrough Bar */}
         <div className="relative z-10 mx-auto w-full max-w-6xl">
-          <div className="flex flex-col justify-between gap-4 rounded-[20px] border border-white/10 bg-[#09090B]/80 p-4 backdrop-blur-xl sm:flex-row sm:items-center sm:p-5">
+          <div className="flex flex-col justify-between gap-4 rounded-[24px] border border-black/[0.06] bg-white/85 p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03),0_12px_32px_rgba(0,0,0,0.04)] backdrop-blur-xl sm:flex-row sm:items-center">
             <div className="max-w-xl">
               <p className="text-[11px] font-semibold uppercase tracking-widest text-[#0071E3]">
                 {currentStage.step} · {currentStage.name}
               </p>
-              <h2 className="mt-0.5 text-[15px] font-semibold text-white">
+              <h2 className="mt-0.5 text-[16px] font-semibold tracking-tight text-[#1D1D1F]">
                 {currentStage.title}
               </h2>
-              <p className="mt-1 text-[13px] text-white/70">
+              <p className="mt-1 text-[13px] text-[#6E6E73]">
                 {currentStage.detail}
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 self-start sm:self-center">
+            <div className="inline-flex rounded-full bg-[#F5F5F7] p-1 self-start sm:self-center">
               {STAGES.map((stage) => (
                 <button
                   key={stage.id}
@@ -860,7 +830,7 @@ export function HeroPipeline3D({ signedIn }: HeroPipeline3DProps) {
                   className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors ${
                     activeStage === stage.id
                       ? "bg-[#0071E3] text-white"
-                      : "bg-white/[0.08] text-white/70 hover:bg-white/15 hover:text-white"
+                      : "text-[#6E6E73] hover:text-[#1D1D1F]"
                   }`}
                 >
                   {stage.step} {stage.name}

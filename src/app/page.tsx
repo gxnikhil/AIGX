@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Plus, Search } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { ParticleAgent } from "@/components/ui/particle-agent";
 
 type JobStatus = "saved" | "applied" | "interview" | "rejected";
 
@@ -87,17 +88,23 @@ export default function DashboardPage() {
 
   if (!signedIn) {
     return (
-      <div className={`${CARD_BASE} mx-auto max-w-2xl p-10 text-center`}>
-        <p className="text-[12px] font-medium uppercase tracking-widest text-[#86868B]">
-          AIGX Job Copilot
-        </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#1D1D1F]">
-          Your career pipeline, distilled.
-        </h1>
-        <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-[#6E6E73]">
-          Sign in with Google from the top bar to build your Profile Vault,
-          discover tailored opportunities, and craft ATS-ready applications.
-        </p>
+      <div className={`${CARD_BASE} mx-auto max-w-2xl overflow-hidden`}>
+        <ParticleAgent
+          state="idle"
+          className="relative h-[280px] w-full sm:h-[320px]"
+        />
+        <div className="p-8 text-center sm:p-10">
+          <p className="text-[12px] font-medium uppercase tracking-widest text-[#86868B]">
+            AIGX Job Copilot
+          </p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#1D1D1F]">
+            Your career pipeline, distilled.
+          </h1>
+          <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-[#6E6E73]">
+            Sign in with Google from the top bar to build your Profile Vault,
+            discover tailored opportunities, and craft ATS-ready applications.
+          </p>
+        </div>
       </div>
     );
   }

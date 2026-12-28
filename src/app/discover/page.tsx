@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ExternalLink, Search, Sparkles } from "lucide-react";
+import {
+  ParticleAgent,
+  type ParticleAgentState,
+} from "@/components/ui/particle-agent";
 
 type OpportunityType = "job" | "internship" | "freelance";
 type FilterType = "all" | OpportunityType;
@@ -142,6 +146,16 @@ export default function DiscoverPage() {
       ? results
       : results.filter((r) => r.opportunity_type === filter);
 
+  const agentState: ParticleAgentState = searching
+    ? "research"
+    : preparingUrl
+      ? "review"
+      : error
+        ? "error"
+        : prompt.trim()
+          ? "listening"
+          : "idle";
+
   return (
     <div className="space-y-8">
       <div className="mx-auto max-w-3xl text-center">
@@ -157,8 +171,15 @@ export default function DiscoverPage() {
         </p>
       </div>
 
-      <div className={`${CARD_BASE} mx-auto max-w-3xl p-6`}>
-        <form onSubmit={handleSubmit} className="space-y-4">
+      <div className={`${CARD_BASE} mx-auto max-w-3xl overflow-hidden`}>
+        <div className="relative h-[180px] w-full bg-black">
+          <ParticleAgent state={agentState} className="absolute inset-0" />
+          <span className="pointer-events-none absolute right-4 top-3 rounded-full border border-white/15 bg-black/50 px-2.5 py-0.5 text-[11px] font-medium capitalize text-white/75 backdrop-blur-md">
+            {agentState}
+          </span>
+        </div>
+        <div className="p-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row">
             <input
               type="text"
@@ -193,7 +214,8 @@ export default function DiscoverPage() {
               </button>
             ))}
           </div>
-        </form>
+          </form>
+        </div>
       </div>
 
       {error && (

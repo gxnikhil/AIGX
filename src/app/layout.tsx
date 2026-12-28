@@ -3,7 +3,8 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { NavLinks } from "@/components/Navbar";
+import { MotionProvider } from "@/components/MotionProvider";
+import { MotionToggle, NavLinks } from "@/components/Navbar";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -47,6 +48,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className="flex min-h-screen flex-col bg-[#F5F5F7] text-[#1D1D1F] selection:bg-[#0071E3] selection:text-white">
+        <MotionProvider>
         <header className="no-print sticky top-0 z-50 border-b border-black/[0.06] bg-white/80 backdrop-blur-xl">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
             <div className="flex items-center gap-6">
@@ -59,7 +61,8 @@ export default async function RootLayout({
               <NavLinks />
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
+              <MotionToggle />
               {user ? (
                 <>
                   <span className="hidden text-[12px] text-[#86868B] sm:inline">
@@ -167,6 +170,7 @@ export default async function RootLayout({
             </div>
           </div>
         </footer>
+        </MotionProvider>
       </body>
     </html>
   );
